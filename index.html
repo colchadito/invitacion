@@ -1,4 +1,6 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.className+=" js"</script>
 <title>Vertexia Tech Portafolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -242,6 +244,99 @@ a{color:inherit; text-decoration:none;}
 .pager-dots i{width:6px; height:6px; border-radius:50%; background:var(--line-strong); display:block;}
 .pager-dots i.on{background:var(--accent); box-shadow:0 0 8px var(--accent);}
 .pager-dots span{font-family:var(--f-m); font-size:10px; color:var(--ink-2); letter-spacing:.08em; margin-left:4px;}
+
+/* =====================================================================
+   v2 · presentación dinámica (fondo vivo, transiciones, demos, overview)
+   ===================================================================== */
+#fx{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;}
+.stage::after{content:''; position:absolute; inset:0; z-index:4; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(460px circle at var(--mx,50%) var(--my,40%), color-mix(in srgb, var(--cur,#2FE1E8) 16%, transparent), transparent 70%);
+  opacity:var(--sp,0); transition:opacity .45s ease;}
+.progress{position:absolute; left:0; top:0; height:2px; width:0; z-index:5; background:var(--cur,#2FE1E8); box-shadow:0 0 12px var(--cur,#2FE1E8); transition:width .7s cubic-bezier(.2,.8,.2,1), background .6s ease;}
+
+/* transición direccional entre diapositivas */
+.slide{transform:translateX(var(--enter,34px)); filter:blur(6px); transition:opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1), filter .55s ease;}
+.slide.is-active{transform:none; filter:none;}
+.slide.is-leaving{opacity:0; transform:translateX(var(--leave,-34px)); filter:blur(6px); z-index:1;}
+
+/* entrada escalonada de los elementos */
+.js .slide:not(.is-active):not(.is-leaving) .rv{opacity:0;}
+.js .slide.is-active .rv{animation:rv .8s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--d,0) * 1ms + 200ms);}
+@keyframes rv{from{opacity:0; transform:translateY(22px);} to{opacity:1; transform:none;}}
+.slide.is-active .mountain-mini i{animation:grow 1s cubic-bezier(.2,.8,.2,1) backwards;}
+.slide.is-active .mountain-mini i:nth-child(1){animation-delay:.5s;} .slide.is-active .mountain-mini i:nth-child(2){animation-delay:.65s;}
+.slide.is-active .mountain-mini i:nth-child(3){animation-delay:.8s;} .slide.is-active .mountain-mini i:nth-child(4){animation-delay:.95s;}
+@keyframes grow{from{transform:scaleX(0); opacity:0;} to{transform:none; opacity:1;}}
+.cover-title span{background:linear-gradient(90deg,var(--ai),#a8f3ff,var(--ai)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; animation:shimmer 5s linear infinite;}
+@keyframes shimmer{to{background-position:-200% 0;}}
+.cover-mark{animation:floaty 6s ease-in-out infinite;}
+@keyframes floaty{0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);}}
+.eyebrow::before{transform-origin:left; }
+.slide.is-active .eyebrow::before{animation:grow .8s .25s cubic-bezier(.2,.8,.2,1) backwards;}
+.frame img,.gframe2 img{cursor:zoom-in;}
+
+/* ===== demos ===== */
+.demo-body{display:grid; grid-template-columns:minmax(0,1fr) 470px; gap:36px; flex:1; min-height:0; align-items:stretch;}
+.demo-list{display:flex; flex-direction:column; gap:9px; min-height:0;}
+.demo-item{position:relative; display:flex; gap:16px; align-items:flex-start; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; padding:13px 16px 15px; border:1px solid var(--line); border-radius:4px; background:var(--bg-1); overflow:hidden; transition:transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;}
+.demo-item:hover{transform:translateX(4px); border-color:var(--line-strong);}
+.demo-item.is-on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg-1)); box-shadow:0 14px 34px rgba(0,0,0,.4), inset 3px 0 0 var(--accent);}
+.demo-item:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.di-idx{font-family:var(--f-m); font-size:12px; color:var(--ink-2); padding-top:3px; transition:color .25s ease;}
+.demo-item.is-on .di-idx{color:var(--accent);}
+.di-main{display:flex; flex-direction:column; gap:3px; min-width:0;}
+.di-tag{font-family:var(--f-m); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent);}
+.di-title{font-family:var(--f-d); font-size:18px; line-height:1.15; color:var(--ink-0); font-weight:700;}
+.di-desc{font-size:12.5px; line-height:1.45; color:var(--ink-1); max-height:0; opacity:0; overflow:hidden; transition:max-height .45s ease, opacity .35s ease, margin .35s ease;}
+.demo-item.is-on .di-desc{max-height:60px; opacity:1; margin-top:4px;}
+.di-bar{position:absolute; left:0; bottom:0; height:2px; width:calc(var(--p,0) * 100%); background:var(--accent); box-shadow:0 0 10px var(--accent);}
+.demo-stage{display:flex; flex-direction:column; align-self:center; width:470px;}
+.demo-stage video{display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:#050b16;}
+.demo-play{position:absolute; left:50%; top:calc(50% - 15px); width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; border:1px solid var(--line-strong); background:rgba(5,11,22,.62); color:var(--ink-0); display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:0; transform:scale(.85); transition:opacity .25s ease, transform .25s ease; z-index:3;}
+.demo-play .ic{width:26px; height:26px;}
+.demo-stage.is-paused .demo-play,.demo-stage:hover .demo-play{opacity:1; transform:none;}
+.demo-stage .cap{display:flex; justify-content:space-between; gap:10px;}
+.demo-stage .cap b{color:var(--accent); font-weight:600;}
+.live-dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:#ff5d5d; margin-right:7px; box-shadow:0 0 8px #ff5d5d; animation:blink 1.4s ease-in-out infinite;}
+.demo-stage.is-paused .live-dot{animation:none; opacity:.35;}
+@keyframes blink{50%{opacity:.25;}}
+
+/* ===== agente de 5 capas ===== */
+.ag-body{display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:40px; flex:1; min-height:0;}
+.ag-steps{display:flex; flex-direction:column; gap:9px; justify-content:center;}
+.ag-step{position:relative; display:flex; gap:16px; align-items:center; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; padding:13px 18px; border:1px solid var(--line); border-radius:4px; background:var(--bg-1); overflow:hidden; transition:transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;}
+.ag-step:nth-child(1){margin-left:56px;} .ag-step:nth-child(2){margin-left:42px;} .ag-step:nth-child(3){margin-left:28px;} .ag-step:nth-child(4){margin-left:14px;} .ag-step:nth-child(5){margin-left:0;}
+.ag-step:hover{transform:translateX(4px); border-color:var(--line-strong);}
+.ag-step.is-on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 11%, var(--bg-1)); box-shadow:0 14px 34px rgba(0,0,0,.4), 0 0 24px color-mix(in srgb, var(--accent) 22%, transparent);}
+.ag-step:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.ag-n{font-family:var(--f-m); font-size:22px; font-weight:600; color:var(--ink-2); width:34px; flex-shrink:0; transition:color .25s ease;}
+.ag-step.is-on .ag-n{color:var(--accent);}
+.ag-t{display:flex; flex-direction:column; gap:3px;}
+.ag-t b{font-family:var(--f-d); font-size:17px; color:var(--ink-0);}
+.ag-t span{font-size:12.5px; line-height:1.45; color:var(--ink-1);}
+.ag-view{align-self:center; display:flex; flex-direction:column; width:400px;}
+.ag-view .imgwrap{background:#050b16; aspect-ratio:4/5; overflow:hidden;}
+.ag-view img{display:block; width:100%; height:100%; object-fit:cover; cursor:zoom-in; transition:opacity .35s ease, transform .5s ease;}
+.ag-view img.swap{opacity:0; transform:scale(1.03);}
+.frame.ag-view:hover img{transform:none;}
+
+/* ===== overview (G) y lightbox ===== */
+.overlay{position:absolute; inset:0; z-index:20; background:rgba(2,4,10,.93); display:flex; align-items:center; justify-content:center; padding:48px; animation:fadein .25s ease;}
+.overlay[hidden]{display:none;}
+@keyframes fadein{from{opacity:0;}}
+.ov-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; width:min(1180px,100%); max-height:100%; overflow:auto;}
+.ov-card{position:relative; text-align:left; font:inherit; color:inherit; cursor:pointer; padding:16px 16px 18px; border:1px solid var(--line-strong); border-radius:4px; background:var(--bg-1); transition:transform .25s ease, border-color .25s ease, background .25s ease; --a:var(--ai);}
+.ov-card:hover,.ov-card:focus-visible{transform:translateY(-4px); border-color:var(--a); background:color-mix(in srgb, var(--a) 10%, var(--bg-1)); outline:none;}
+.ov-card.is-cur{border-color:var(--a); box-shadow:0 0 0 1px var(--a);}
+.ov-card i{font-style:normal; font-family:var(--f-m); font-size:11px; color:var(--a); letter-spacing:.12em;}
+.ov-card b{display:block; margin-top:8px; font-family:var(--f-d); font-size:16px; line-height:1.2;}
+.ov-card span{display:block; margin-top:6px; font-family:var(--f-m); font-size:10px; letter-spacing:.06em; color:var(--ink-2); text-transform:uppercase;}
+.ov-hint{position:absolute; left:0; right:0; bottom:18px; text-align:center; font-family:var(--f-m); font-size:11px; color:var(--ink-2); letter-spacing:.06em;}
+.lightbox{cursor:zoom-out;}
+.lightbox img{max-width:100%; max-height:100%; object-fit:contain; border:1px solid var(--line-strong); box-shadow:0 30px 90px rgba(0,0,0,.7);}
+.hud-count{cursor:pointer;} .hud-count:hover{border-color:var(--ai); color:var(--ink-0);}
+.contact-row .ctag.dl{border-color:color-mix(in srgb, var(--ai) 55%, transparent); background:color-mix(in srgb, var(--ai) 12%, var(--bg-1));}
+@media (prefers-reduced-motion:reduce){ .js .rv{opacity:1 !important;} .slide{filter:none !important;} }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -273,6 +368,8 @@ a{color:inherit; text-decoration:none;}
 
 <div class="stage-wrap" id="stageWrap">
 <div class="stage" id="stage">
+<canvas id="fx" width="1280" height="720" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
 
 <!-- 1 COVER -->
 <section class="slide" data-pillar="none">
@@ -317,6 +414,10 @@ IA, geociencias y seguridad informática para generar resultados medibles y valo
           <line x1="220" y1="190" x2="328" y2="78" class="link link-soft"/>
           <line x1="220" y1="190" x2="112" y2="302" class="link link-infra"/>
           <line x1="220" y1="190" x2="328" y2="302" class="link link-ai"/>
+          <circle r="3.4" fill="#DDA15E"><animateMotion dur="2.8s" repeatCount="indefinite" path="M220,190 L112,78"/></circle>
+          <circle r="3.4" fill="#4C8DFF"><animateMotion dur="3.1s" begin="0.6s" repeatCount="indefinite" path="M220,190 L328,78"/></circle>
+          <circle r="3.4" fill="#2FBF9F"><animateMotion dur="2.6s" begin="1.1s" repeatCount="indefinite" path="M220,190 L112,302"/></circle>
+          <circle r="3.4" fill="#2FE1E8"><animateMotion dur="3s" begin="0.3s" repeatCount="indefinite" path="M220,190 L328,302"/></circle>
         </svg>
         <div class="mani-hub"><svg class="ic"><use href="#i-layers"/></svg></div>
         <div class="mani-node" data-band="geo" style="left:0; top:20px;"><div class="mn-ic"><svg class="ic"><use href="#i-mountain"/></svg></div><span>Geofísica</span></div>
@@ -459,7 +560,61 @@ IA, geociencias y seguridad informática para generar resultados medibles y valo
   </div>
 </section>
 
-<!-- 7 PORTAFOLIO EN ACCION I -->
+<!-- 7 DEMOS Y DESARROLLOS -->
+<section class="slide" data-pillar="soft" data-label="Demos · Desarrollos" data-title="Demos y desarrollos" id="demoSlide">
+  <div class="field"></div>
+  <div class="glow" style="background:var(--soft); top:-260px; right:-200px; opacity:.16;"></div>
+  <div class="glow" style="background:var(--ai); bottom:-300px; left:-200px; opacity:.1;"></div>
+  <div class="col" style="padding:40px 64px 44px;">
+    <header class="s-head" style="margin-bottom:20px;">
+      <span class="eyebrow">Demos · Desarrollos recientes</span>
+      <h2>Lo que hemos estado construyendo</h2>
+    </header>
+    <div class="demo-body">
+      <ol class="demo-list" style="margin:0;padding:0;list-style:none;">
+          <li><button class="demo-item is-on" data-src="media/videos/geotecnia-digitalizada.mp4" data-poster="media/videos/geotecnia-digitalizada.jpg" data-name="Geotecnia, digitalizada"><span class="di-idx">01</span><span class="di-main"><span class="di-tag">Geotecnia · Software</span><b class="di-title">Geotecnia, digitalizada</b><span class="di-desc">Del sondeo en campo al informe final: app móvil, mapa georreferenciado, secciones con N-SPT y PDF automáticos.</span></span><i class="di-bar"></i></button></li>
+          <li><button class="demo-item" data-src="media/videos/del-campo-al-tablero.mp4" data-poster="media/videos/del-campo-al-tablero.jpg" data-name="Del campo al tablero"><span class="di-idx">02</span><span class="di-main"><span class="di-tag">Plataforma web + app móvil</span><b class="di-title">Del campo al tablero</b><span class="di-desc">App móvil, motor de visualización e informes en una sola plataforma: tablero, laboratorio y perfiles en PDF.</span></span><i class="di-bar"></i></button></li>
+          <li><button class="demo-item" data-src="media/videos/mt-saas.mp4" data-poster="media/videos/mt-saas.jpg" data-name="De la ecuación al navegador"><span class="di-idx">03</span><span class="di-main"><span class="di-tag">Geofísica · SaaS</span><b class="di-title">De la ecuación al navegador</b><span class="di-desc">Magnetotelúrica como servicio: ajuste de datos, inversión 2D con relieve DEM y modelado 3D de resistividad.</span></span><i class="di-bar"></i></button></li>
+          <li><button class="demo-item" data-src="media/videos/geogis-copilot.mp4" data-poster="media/videos/geogis-copilot.jpg" data-name="Pregúntale al mapa: GeoGIS Copilot"><span class="di-idx">04</span><span class="di-main"><span class="di-tag">IA + Geofísica</span><b class="di-title">Pregúntale al mapa: GeoGIS Copilot</b><span class="di-desc">IA sobre datos geoespaciales: pregunta en español, enciende capas con una frase y cuantifica el riesgo.</span></span><i class="di-bar"></i></button></li>
+          <li><button class="demo-item" data-src="media/videos/servicios.mp4" data-poster="media/videos/servicios.jpg" data-name="Cuatro disciplinas en 15 segundos"><span class="di-idx">05</span><span class="di-main"><span class="di-tag">Resumen</span><b class="di-title">Cuatro disciplinas en 15 segundos</b><span class="di-desc">Software, IA, geofísica y ciberseguridad: el recorrido completo de nuestro portafolio.</span></span><i class="di-bar"></i></button></li>
+      </ol>
+      <figure class="frame demo-stage is-paused" id="demoStage">
+        <video id="demoVideo" muted playsinline preload="metadata" poster="media/videos/geotecnia-digitalizada.jpg"></video>
+        <button class="demo-play" id="demoPlay" aria-label="Reproducir o pausar"><svg class="ic" viewBox="0 0 24 24"><path id="demoPlayIc" d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+        <div class="cap"><span><i class="live-dot"></i><span id="demoCap">DEMO 01/05 · GEOTECNIA, DIGITALIZADA</span></span><b>Clic para cambiar</b></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 8 IA EN ACCION: AGENTE DE 5 CAPAS -->
+<section class="slide" data-pillar="ai" data-label="IA en acción" data-title="IA en acción: agente de 5 capas">
+  <div class="rail"><div class="rail-seg" data-band="ai"><span class="lbl">IA</span></div><div class="rail-seg" data-band="soft"><span class="lbl">SOFTWARE</span></div><div class="rail-seg" data-band="infra"><span class="lbl">INFRA · CIBER</span></div><div class="rail-seg" data-band="geo"><span class="lbl">GEOFÍSICA</span></div></div>
+  <div class="field"></div>
+  <div class="glow" style="background:var(--ai); top:-240px; left:-160px; opacity:.16;"></div>
+  <div class="col" style="padding:40px 64px 44px;">
+    <header class="s-head" style="margin-bottom:20px;">
+      <span class="eyebrow">IA en acción · Arquitectura de agentes</span>
+      <h2>Un agente que opera con control</h2>
+      <p class="one-liner" style="max-width:640px;">Así se arma el cerebro digital de una empresa: cinco capas, de la información a la auditoría.</p>
+    </header>
+    <div class="ag-body">
+      <div class="ag-steps">
+        <button class="ag-step is-on" data-i="0"><span class="ag-n">01</span><span class="ag-t"><b>Fuentes</b><span>Documentos, bases de datos y APIs de la empresa, unificados.</span></span></button>
+        <button class="ag-step" data-i="1"><span class="ag-n">02</span><span class="ag-t"><b>Recuperación · RAG</b><span>El modelo responde con información propia de la organización, no con lo que «recuerda».</span></span></button>
+        <button class="ag-step" data-i="2"><span class="ag-n">03</span><span class="ag-t"><b>Razonamiento</b><span>El LLM interpreta la petición y decide qué herramienta usar.</span></span></button>
+        <button class="ag-step" data-i="3"><span class="ag-n">04</span><span class="ag-t"><b>Ejecución</b><span>LangChain y MCP conectan al agente con los sistemas reales, con permisos acotados.</span></span></button>
+        <button class="ag-step" data-i="4"><span class="ag-n">05</span><span class="ag-t"><b>Auditoría</b><span>Cada paso queda registrado: qué consultó, qué ejecutó, quién lo autorizó.</span></span></button>
+      </div>
+      <figure class="frame ag-view">
+        <div class="imgwrap"><img id="agImg" src="media/agentes/c3.webp" alt="Capa del agente de IA"/></div>
+        <div class="cap" id="agCap">CAPA 01 DE 05 · FUENTES</div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 9 PORTAFOLIO EN ACCION I -->
 <section class="slide" data-pillar="none">
   <div class="field"></div>
   <div class="col" style="padding:44px 64px 30px;">
@@ -517,9 +672,10 @@ IA, geociencias y seguridad informática para generar resultados medibles y valo
     <img class="close-mark" src="logovertexia.png" alt="Vertexia Tech" />
     <h2 class="close-title">Hablemos de su próximo desarrollo</h2>
     <div class="contact-row">
-      <a class="ctag" href="mailto:vertexia.tech@gmail.com"><svg class="ic"><use href="#i-mail"/></svg>vertexia.tech@gmail.com</a>
-      <span class="ctag"><svg class="ic"><use href="#i-globe"/></svg>pagina-web-vertexia.vercel.app</span>
-      <span class="ctag"><svg class="ic"><use href="#i-phone"/></svg>+52 55 6319 1992</span>
+      <a class="ctag" href="mailto:info@vertexiatech.com.mx"><svg class="ic"><use href="#i-mail"/></svg>info@vertexiatech.com.mx</a>
+      <a class="ctag" href="https://vertexiatech.com.mx" target="_blank" rel="noopener"><svg class="ic"><use href="#i-globe"/></svg>vertexiatech.com.mx</a>
+      <a class="ctag" href="https://www.linkedin.com/company/144168114/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-arrow"/></svg>Vertexia Tech en LinkedIn</a>
+      <a class="ctag dl" href="media/catalogo-vertexia-tech-2026.pdf" download><svg class="ic"><use href="#i-doc"/></svg>Descargar catálogo (PDF)</a>
     </div>
     <p class="foot">© 2026 Vertexia Tech · Estrategia, Tecnología y Ciencia Aplicada</p>
   </div>
@@ -530,61 +686,262 @@ IA, geociencias y seguridad informática para generar resultados medibles y valo
 <button class="navbtn navbtn--prev" id="prevBtn" aria-label="Anterior"><svg class="ic"><use href="#i-arrow"/></svg></button>
 <button class="navbtn navbtn--next" id="nextBtn" aria-label="Siguiente"><svg class="ic"><use href="#i-arrow"/></svg></button>
 <div class="hud">
-  <span class="hud-count" id="hudCount">01 / 10</span>
+  <span class="hud-count" id="hudCount" role="button" tabindex="0" title="Ver todas las diapositivas (G)">01 / 12</span>
   <span class="hud-pillar" id="hudPillar"></span>
-  <button class="hud-btn" id="fsBtn" aria-label="Pantalla completa"><svg class="ic"><use href="#i-expand"/></svg></button>
+  <button class="hud-btn" id="ovBtn" aria-label="Índice de diapositivas (G)" title="Índice (G)"><svg class="ic"><use href="#i-layers"/></svg></button>
+  <button class="hud-btn" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg class="ic"><use href="#i-expand"/></svg></button>
 </div>
+<div class="overlay" id="overview" hidden role="dialog" aria-label="Índice de diapositivas"><div class="ov-grid" id="ovGrid"></div><p class="ov-hint">Elige una diapositiva · G o Esc para cerrar</p></div>
+<div class="overlay lightbox" id="lightbox" hidden role="dialog" aria-label="Imagen ampliada"><img id="lbImg" alt=""/></div>
 </div>
-
 <script>
 (function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stageWrap');
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var total = slides.length;
-  var idx = 0;
+  var idx = 0, prev = -1;
   var names = {geo:'Geofísica', infra:'Infraestructura + Ciberseguridad', soft:'Software Personalizado', ai:'Integración de IA', none:''};
   var hudCount = document.getElementById('hudCount');
   var hudPillar = document.getElementById('hudPillar');
+  var bar = document.getElementById('progress');
+  var hooks = [];
+  function $(s, r){ return (r||document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
 
-  function render(){
-    slides.forEach(function(s,i){ s.classList.toggle('is-active', i===idx); });
-    var n = idx+1; hudCount.textContent = (n<10?'0'+n:n) + ' / ' + total;
-    hudPillar.textContent = names[slides[idx].getAttribute('data-pillar')] || '';
-    document.getElementById('prevBtn').classList.toggle('is-hidden', idx===0);
-    document.getElementById('nextBtn').classList.toggle('is-hidden', idx===total-1);
-  }
-  function go(i){ idx = Math.max(0, Math.min(total-1, i)); render(); }
-  document.getElementById('prevBtn').addEventListener('click', function(){ go(idx-1); });
-  document.getElementById('nextBtn').addEventListener('click', function(){ go(idx+1); });
-  window.addEventListener('keydown', function(e){
-    if (e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ go(idx+1); e.preventDefault(); }
-    if (e.key==='ArrowLeft'||e.key==='PageUp'){ go(idx-1); e.preventDefault(); }
-    if (e.key==='Home') go(0);
-    if (e.key==='End') go(total-1);
+  /* ---------- entrada escalonada: marca los elementos de cada diapositiva ---------- */
+  var RV = '.s-head > *, .feature-card, .stat, .chip, .pillar-right > .frame, .gframe2, .mani-left > *, .mani-node, .cap-col > *, .close-col > *, .cover-col > *, .demo-item, .demo-stage, .ag-step, .ag-view, .pager-dots';
+  slides.forEach(function(s){
+    $$(RV, s).forEach(function(el, i){ el.classList.add('rv'); el.style.setProperty('--d', Math.min(i * 70, 900)); });
   });
-  document.getElementById('fsBtn').addEventListener('click', function(){
-    var el = document.getElementById('stageWrap');
+
+  /* ---------- contadores animados ---------- */
+  function runCounters(s){
+    $$('.stat b', s).forEach(function(b){
+      if(!b.getAttribute('data-t')) b.setAttribute('data-t', b.textContent);
+      var m = /^([+\-]?)(\d+)(.*)$/.exec(b.getAttribute('data-t'));
+      if(!m || reduce) return;
+      var to = +m[2], dur = 1100;
+      b.textContent = m[1] + '0' + m[3];
+      setTimeout(function(){
+        var t0 = performance.now();
+        (function tick(now){
+          var p = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+          b.textContent = m[1] + Math.round(to * e) + m[3];
+          if(p < 1) requestAnimationFrame(tick);
+        })(t0);
+      }, 450);
+    });
+  }
+
+  /* ---------- color de acento de la diapositiva activa ---------- */
+  function accentOf(s){ var v = getComputedStyle(s).getPropertyValue('--accent').trim(); return /^#/.test(v) ? v : '#2FE1E8'; }
+  function hexRgb(h){ h = h.replace('#',''); if(h.length === 3) h = h.replace(/./g, '$&$&'); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+  var fxTarget = [47,225,232];
+
+  function slideTitle(s, i){
+    if(s.getAttribute('data-title')) return s.getAttribute('data-title');
+    if(i === 0) return 'Portada';
+    var h = $('h2', s) || $('h1', s);
+    return h ? h.textContent.trim() : 'Diapositiva ' + (i + 1);
+  }
+
+  function render(dir){
+    stage.style.setProperty('--enter', (dir < 0 ? -34 : 34) + 'px');
+    stage.style.setProperty('--leave', (dir < 0 ? 34 : -34) + 'px');
+    slides.forEach(function(s, i){
+      if(i === idx){ s.classList.remove('is-leaving'); s.classList.add('is-active'); }
+      else if(s.classList.contains('is-active')){
+        s.classList.remove('is-active'); s.classList.add('is-leaving');
+        setTimeout(function(){ s.classList.remove('is-leaving'); }, 700);
+      }
+    });
+    var cur = slides[idx], n = idx + 1;
+    hudCount.textContent = (n < 10 ? '0' + n : n) + ' / ' + (total < 10 ? '0' + total : total);
+    hudPillar.textContent = cur.getAttribute('data-label') || names[cur.getAttribute('data-pillar')] || '';
+    $('#prevBtn').classList.toggle('is-hidden', idx === 0);
+    $('#nextBtn').classList.toggle('is-hidden', idx === total - 1);
+    var ac = accentOf(cur);
+    stage.style.setProperty('--cur', ac);
+    fxTarget = hexRgb(ac);
+    bar.style.width = ((idx + 1) / total * 100) + '%';
+    runCounters(cur);
+    hooks.forEach(function(h){ h(cur, slides[prev]); });
+    prev = idx;
+  }
+  function go(i){
+    var j = Math.max(0, Math.min(total - 1, i));
+    if(j === idx) return;
+    var dir = j > idx ? 1 : -1; idx = j; render(dir);
+  }
+  $('#prevBtn').addEventListener('click', function(){ go(idx - 1); });
+  $('#nextBtn').addEventListener('click', function(){ go(idx + 1); });
+
+  /* ---------- índice (G) y lightbox ---------- */
+  var ov = $('#overview'), ovGrid = $('#ovGrid'), lb = $('#lightbox'), lbImg = $('#lbImg');
+  function buildOv(){
+    ovGrid.innerHTML = '';
+    slides.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.className = 'ov-card' + (i === idx ? ' is-cur' : '');
+      b.style.setProperty('--a', accentOf(s));
+      var ey = $('.eyebrow', s);
+      b.innerHTML = '<i>' + (i < 9 ? '0' : '') + (i + 1) + '</i><b></b><span></span>';
+      b.children[1].textContent = slideTitle(s, i);
+      b.children[2].textContent = ey ? ey.textContent.trim() : '';
+      b.addEventListener('click', function(){ closeOv(); go(i); });
+      ovGrid.appendChild(b);
+    });
+  }
+  function openOv(){ buildOv(); ov.hidden = false; var c = $('.ov-card.is-cur', ovGrid); if(c) c.focus(); }
+  function closeOv(){ ov.hidden = true; }
+  $('#ovBtn').addEventListener('click', function(){ ov.hidden ? openOv() : closeOv(); });
+  hudCount.addEventListener('click', openOv);
+  hudCount.addEventListener('keydown', function(e){ if(e.key === 'Enter') openOv(); });
+  ov.addEventListener('click', function(e){ if(e.target === ov) closeOv(); });
+  function openLb(src, alt){ lbImg.src = src; lbImg.alt = alt || ''; lb.hidden = false; }
+  function closeLb(){ lb.hidden = true; }
+  lb.addEventListener('click', closeLb);
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t && t.tagName === 'IMG' && (t.closest('.pillar-right') || t.closest('.gframe2') || t.closest('.ag-view'))) openLb(t.currentSrc || t.src, t.alt);
+  });
+
+  window.addEventListener('keydown', function(e){
+    if(!lb.hidden){ if(e.key === 'Escape') closeLb(); return; }
+    if(!ov.hidden){ if(e.key === 'Escape' || e.key === 'g' || e.key === 'G') closeOv(); return; }
+    if(e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON')){ go(idx + 1); e.preventDefault(); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ go(idx - 1); e.preventDefault(); }
+    else if(e.key === 'Home') go(0);
+    else if(e.key === 'End') go(total - 1);
+    else if(e.key === 'g' || e.key === 'G') openOv();
+    else if(e.key === 'f' || e.key === 'F') $('#fsBtn').click();
+  });
+  $('#fsBtn').addEventListener('click', function(){
     try{
-      if(!document.fullscreenElement){ (el.requestFullscreen||el.webkitRequestFullscreen).call(el); }
-      else { (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+      if(!document.fullscreenElement){ (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap); }
+      else { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
     }catch(err){}
   });
   function fitStage(){
-    var stage = document.getElementById('stage');
-    var wrap = document.getElementById('stageWrap');
-    var scale = Math.min((wrap.clientWidth-64)/1280, (wrap.clientHeight-96)/720, 1.35);
-    stage.style.transform = 'translate(-50%,-50%) scale('+scale+')';
+    var scale = Math.min((wrap.clientWidth - 64) / 1280, (wrap.clientHeight - 96) / 720, 1.35);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
   }
   window.addEventListener('resize', fitStage);
   document.addEventListener('fullscreenchange', fitStage);
-  fitStage(); render();
 
-  var touchX=null; var wrap=document.getElementById('stageWrap');
-  wrap.addEventListener('touchstart', function(e){ touchX=e.touches[0].clientX; }, {passive:true});
+  var touchX = null;
+  wrap.addEventListener('touchstart', function(e){ touchX = e.touches[0].clientX; }, {passive:true});
   wrap.addEventListener('touchend', function(e){
-    if(touchX===null) return;
+    if(touchX === null) return;
     var dx = e.changedTouches[0].clientX - touchX;
-    if(dx>50) go(idx-1); else if(dx<-50) go(idx+1);
-    touchX=null;
+    if(dx > 50) go(idx - 1); else if(dx < -50) go(idx + 1);
+    touchX = null;
   }, {passive:true});
+
+  /* ---------- foco de luz que sigue al puntero ---------- */
+  var mouse = {x: -999, y: -999};
+  wrap.addEventListener('mousemove', function(e){
+    var r = stage.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) / r.width * 1280;
+    mouse.y = (e.clientY - r.top) / r.height * 720;
+    stage.style.setProperty('--mx', mouse.x + 'px');
+    stage.style.setProperty('--my', mouse.y + 'px');
+    stage.style.setProperty('--sp', '1');
+  });
+  wrap.addEventListener('mouseleave', function(){ stage.style.setProperty('--sp', '0'); mouse.x = mouse.y = -999; });
+
+  /* ---------- fondo vivo: red de nodos que reacciona al puntero ---------- */
+  (function(){
+    var c = $('#fx'), x = c.getContext('2d'), W = 1280, H = 720;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
+    var N = 70, P = [], col = [47,225,232], i;
+    for(i = 0; i < N; i++) P.push({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28, r: .8 + Math.random() * 1.5});
+    var running = true;
+    document.addEventListener('visibilitychange', function(){ running = !document.hidden; if(running) loop(); });
+    function loop(){
+      if(!running) return;
+      for(var k = 0; k < 3; k++) col[k] += (fxTarget[k] - col[k]) * .05;
+      var rgb = Math.round(col[0]) + ',' + Math.round(col[1]) + ',' + Math.round(col[2]);
+      x.clearRect(0, 0, W, H);
+      var a, b, dx, dy, d;
+      for(i = 0; i < N; i++){
+        a = P[i];
+        if(!reduce){
+          a.x += a.vx; a.y += a.vy;
+          if(a.x < -20) a.x = W + 20; else if(a.x > W + 20) a.x = -20;
+          if(a.y < -20) a.y = H + 20; else if(a.y > H + 20) a.y = -20;
+          dx = a.x - mouse.x; dy = a.y - mouse.y; d = dx * dx + dy * dy;
+          if(d < 22000 && d > 1){ var f = (1 - d / 22000) * .6; a.x += dx / Math.sqrt(d) * f; a.y += dy / Math.sqrt(d) * f; }
+        }
+        x.fillStyle = 'rgba(' + rgb + ',.55)';
+        x.beginPath(); x.arc(a.x, a.y, a.r, 0, 6.2832); x.fill();
+        for(var j = i + 1; j < N; j++){
+          b = P[j]; dx = a.x - b.x; dy = a.y - b.y; d = dx * dx + dy * dy;
+          if(d < 18000){ x.strokeStyle = 'rgba(' + rgb + ',' + ((1 - d / 18000) * .22).toFixed(3) + ')'; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+        }
+        dx = a.x - mouse.x; dy = a.y - mouse.y; d = dx * dx + dy * dy;
+        if(d < 30000){ x.strokeStyle = 'rgba(' + rgb + ',' + ((1 - d / 30000) * .5).toFixed(3) + ')'; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(mouse.x, mouse.y); x.stroke(); }
+      }
+      if(!reduce) requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  /* ---------- demos: reproductor de desarrollos ---------- */
+  (function(){
+    var slide = $('#demoSlide'), v = $('#demoVideo'), st = $('#demoStage'), capEl = $('#demoCap'), pb = $('#demoPlay'), ic = $('#demoPlayIc');
+    var items = $$('.demo-item', slide), cur = 0, loaded = false;
+    function set(i, play){
+      cur = i; loaded = true;
+      items.forEach(function(b, k){ b.classList.toggle('is-on', k === i); b.style.setProperty('--p', 0); });
+      var it = items[i];
+      v.poster = it.getAttribute('data-poster');
+      v.src = it.getAttribute('data-src');
+      capEl.textContent = 'DEMO 0' + (i + 1) + '/0' + items.length + ' · ' + it.getAttribute('data-name').toUpperCase();
+      if(play) v.play().catch(function(){});
+    }
+    items.forEach(function(b, k){ b.addEventListener('click', function(){ set(k, true); }); });
+    v.addEventListener('timeupdate', function(){ if(v.duration) items[cur].style.setProperty('--p', v.currentTime / v.duration); });
+    v.addEventListener('ended', function(){ set((cur + 1) % items.length, true); });
+    v.addEventListener('play', function(){ st.classList.remove('is-paused'); ic.setAttribute('d', 'M7 5h4v14H7zM13 5h4v14h-4z'); });
+    v.addEventListener('pause', function(){ st.classList.add('is-paused'); ic.setAttribute('d', 'M8 5v14l11-7z'); });
+    function toggle(){ if(!loaded) set(cur, true); else if(v.paused) v.play().catch(function(){}); else v.pause(); }
+    pb.addEventListener('click', toggle);
+    v.addEventListener('click', toggle);
+    hooks.push(function(now, was){
+      if(now === slide){ if(!loaded) set(0, true); else v.play().catch(function(){}); }
+      else if(was === slide){ v.pause(); }
+    });
+  })();
+
+  /* ---------- IA en acción: agente de 5 capas ---------- */
+  (function(){
+    var slide = $('.ag-body') && $('.ag-body').closest('.slide');
+    var steps = $$('.ag-step'), img = $('#agImg'), cap = $('#agCap'), cur = 0, timer = null, auto = true, warmed = false;
+    var labels = ['FUENTES', 'RECUPERACIÓN · RAG', 'RAZONAMIENTO', 'EJECUCIÓN', 'AUDITORÍA'];
+    function set(i){
+      cur = i;
+      steps.forEach(function(b, k){ b.classList.toggle('is-on', k === i); });
+      img.classList.add('swap');
+      setTimeout(function(){ img.src = 'media/agentes/c' + (i + 3) + '.webp'; img.classList.remove('swap'); }, 220);
+      cap.textContent = 'CAPA 0' + (i + 1) + ' DE 05 · ' + labels[i];
+    }
+    function start(){ stop(); timer = setInterval(function(){ if(auto) set((cur + 1) % 5); }, 4600); }
+    function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+    steps.forEach(function(b, k){ b.addEventListener('click', function(){ auto = false; set(k); }); });
+    hooks.push(function(now, was){
+      if(now === slide){
+        if(!warmed){ warmed = true; for(var n = 3; n <= 8; n++){ (new Image()).src = 'media/agentes/c' + n + '.webp'; } }
+        auto = true; img.src = 'media/agentes/c3.webp'; img.classList.remove('swap'); cur = 0;
+        steps.forEach(function(b, k){ b.classList.toggle('is-on', k === 0); }); cap.textContent = 'CAPA 01 DE 05 · FUENTES';
+        start();
+      } else if(was === slide){ stop(); }
+    });
+  })();
+
+  fitStage(); render(1);
 })();
 </script>
